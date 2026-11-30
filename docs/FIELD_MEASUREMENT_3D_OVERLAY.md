@@ -37,4 +37,4 @@ This mode can include rows that have invalid or missing RF metrics, provided the
 
 ## Validation
 
-See [`testing/colab/3D_MEASUREMENT_DISPLAY_MODES_COLAB_TEST.md`](testing/colab/3D_MEASUREMENT_DISPLAY_MODES_COLAB_TEST.md). Expected marker counts are derived from the selected test dataset and are not stored as fixed repository values.
+Automated coverage: `npm run check:measurement-overlay`. The former manual Colab acceptance procedure was removed on 2026-11-30 and remains available in the git history. Expected marker counts are derived from the selected test dataset and are not stored as fixed repository values.

@@ -53,6 +53,7 @@ CIR/CFR analysis and exports.
 ## Table of contents
 
 - [Changelog](CHANGELOG.md)
+- [Documentation index](docs/README.md)
 
 - [Requirements](#requirements)
 - [Quick start](#quick-start)
@@ -512,10 +513,8 @@ overhead. Wilson score 95% intervals accompany BER/BLER to show finite-sample
 uncertainty. The pre-existing Shannon-capacity panel remains a separate ideal
 upper-bound calculation; it must not be interpreted as achieved NR throughput.
 See [`docs/NR_PHY_CONFIGURATION_GUIDE.md`](docs/NR_PHY_CONFIGURATION_GUIDE.md),
-[`docs/NR_ABSOLUTE_LINK_BUDGET_GUIDE.md`](docs/NR_ABSOLUTE_LINK_BUDGET_GUIDE.md),
-[`ABSOLUTE_LINK_BUDGET_COLAB_TEST.md`](docs/testing/colab/ABSOLUTE_LINK_BUDGET_COLAB_TEST.md) and
-[`NR_PHY_RELEASE_NOTES.md`](docs/releases/NR_PHY_RELEASE_NOTES.md) for assumptions, test steps
-and validation status.
+and [`docs/NR_ABSOLUTE_LINK_BUDGET_GUIDE.md`](docs/NR_ABSOLUTE_LINK_BUDGET_GUIDE.md)
+for assumptions and validation status.
 
 ## Channel-response exports (CIR / CFR)
 
@@ -700,7 +699,7 @@ npm run build
 
 Focused browser/utility checks are available through the scripts and npm commands declared in `package.json` (including OSM parser, georeference, measurement overlay, panel lifecycle, and preview/LOD checks).
 
-Manual Google Colab acceptance procedures are collected in [`docs/testing/colab/`](docs/testing/colab/). See [`docs/testing/README.md`](docs/testing/README.md) for the complete test matrix and privacy guidance.
+The former manual Colab acceptance procedures were removed on 2026-11-30 (they remain in the git history). See [`docs/testing/README.md`](docs/testing/README.md) for the automated test suites and privacy guidance.
 
 Automated tests do not replace live Colab validation. GPU/Mitsuba PathSolver and optional NR PHY workflows must be exercised in a compatible runtime before claiming end-to-end acceptance. Test fixtures are synthetic; private field datasets and routes are not included in this repository.
 

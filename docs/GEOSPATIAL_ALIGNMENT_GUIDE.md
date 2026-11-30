@@ -44,4 +44,4 @@ The export can include scene ENU coordinates, optional metric-CRS coordinates, `
 
 ## Acceptance procedure
 
-Use [`testing/colab/GEOSPATIAL_ALIGNMENT_COLAB_TEST.md`](testing/colab/GEOSPATIAL_ALIGNMENT_COLAB_TEST.md). The procedure uses dataset-dependent expectations and explicitly avoids publishing private route details.
+Automated coverage: `npm run check:georeference` and `backend/tests/test_measurement_validation.py`. The former manual Colab acceptance procedure was removed on 2026-11-30 and remains available in the git history. Validate with synthetic, public, or anonymized data; do not publish private route details.

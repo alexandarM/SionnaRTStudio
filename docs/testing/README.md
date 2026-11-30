@@ -22,22 +22,12 @@ npm run build
 
 Some focused TypeScript/Node checks are available through `package.json` scripts, including OSM parser, georeference, measurement overlay, panel lifecycle, and preview/LOD checks. Run the relevant script after installing frontend dependencies.
 
-## Google Colab acceptance tests
+## Manual acceptance procedures
 
-The [`colab/`](colab/) directory contains manual acceptance procedures for:
-
-| Procedure | Coverage |
-|---|---|
-| [Field Measurement Import & QC](colab/FIELD_MEASUREMENT_IMPORT_QC_COLAB_TEST.md) | CSV import, validation, filtering, export, and memory lifecycle |
-| [Geospatial Alignment](colab/GEOSPATIAL_ALIGNMENT_COLAB_TEST.md) | WGS84-to-ENU conversion, scene envelope, and georeferenced export |
-| [3D Measurement Display Modes](colab/3D_MEASUREMENT_DISPLAY_MODES_COLAB_TEST.md) | Grouped, individual, and all-record overlays |
-| [Radio Identity Matching](colab/RADIO_IDENTITY_MATCHING_COLAB_TEST.md) | Radio profile construction and TX candidate review |
-| [Measurement-Location Ray Tracing](colab/MEASUREMENT_LOCATION_RAYTRACING_COLAB_TEST.md) | Sampled Sionna RT execution and result interpretation |
-| [RF Configuration Reproducibility](colab/RF_CONFIG_REPRODUCIBILITY_COLAB_TEST.md) | Configuration snapshots, fingerprints, and repeatability |
-| [Repeatable Workflows](colab/REPEATABLE_WORKFLOWS_COLAB_TEST.md) | State preservation and repeatable UI actions |
-| [NR PHY](colab/NR_PHY_COLAB_TEST.md) | Optional NR PHY runtime acceptance |
-| [Absolute Link Budget](colab/ABSOLUTE_LINK_BUDGET_COLAB_TEST.md) | Absolute link-budget and fine Eb/N0 sweep behavior |
-| [Experiment Management](colab/EXPERIMENT_MANAGEMENT_COLAB_TEST.md) | Run history, presets, comparison, persistence, and replay |
+The per-feature manual Colab acceptance procedures (`docs/testing/colab/`) were removed on
+2026-11-30. They were written for the former notebook launchers and are kept in the git
+history. Validation now relies on the automated suites above: `backend/tests` (run on a
+GPU runtime with `./studio.sh --colab`) and the `check:*` scripts.
 
 ## Privacy and test data policy
 

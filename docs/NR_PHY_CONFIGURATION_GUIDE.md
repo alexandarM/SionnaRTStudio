@@ -228,9 +228,9 @@ specified in `NR_ABSOLUTE_LINK_BUDGET_GUIDE.md`.
 
 ## 8. Colab acceptance test
 
-The original NR PHY Simulation baseline acceptance procedure is retained below. For the
-new fine-step and absolute-mode acceptance tests, use
-[`ABSOLUTE_LINK_BUDGET_COLAB_TEST.md`](testing/colab/ABSOLUTE_LINK_BUDGET_COLAB_TEST.md).
+The original NR PHY Simulation baseline acceptance procedure is retained below. Automated
+coverage: `backend/tests/test_nr_config.py`, `test_nr_models.py` and `test_linkphy_math.py`.
+The separate fine-step/absolute-mode Colab procedure was removed on 2026-11-30 (git history).
 
 1. Upload and start this full project archive using the existing notebook
    launcher. Confirm `/api/health` returns `ok: true` and `phy: true` after

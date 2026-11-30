@@ -65,4 +65,4 @@ Do **not** subtract modem SS-RSRP from Sionna total received power and call the 
 
 ## Acceptance
 
-Pure-logic tests cover ARFCN conversion, duplicate-position aggregation, deterministic stratified selection, and scene-envelope filtering. Live GPU/Mitsuba PathSolver execution must be confirmed in a compatible Colab runtime. Use [`testing/colab/MEASUREMENT_LOCATION_RAYTRACING_COLAB_TEST.md`](testing/colab/MEASUREMENT_LOCATION_RAYTRACING_COLAB_TEST.md).
+Pure-logic tests cover ARFCN conversion, duplicate-position aggregation, deterministic stratified selection, and scene-envelope filtering. Live GPU/Mitsuba PathSolver execution must be confirmed in a compatible Colab runtime. Run the backend suite on a GPU runtime (`./studio.sh --colab`); `backend/tests/test_measurement_simulation.py` and `backend/tests/test_rsrp_model.py` cover the request path. The former manual Colab acceptance procedure was removed on 2026-11-30 and remains available in the git history.

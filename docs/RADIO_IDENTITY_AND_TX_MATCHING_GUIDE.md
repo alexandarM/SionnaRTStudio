@@ -50,7 +50,7 @@ The response contains `identityProfiles`, `selectedProfile`, `candidateTransmitt
 
 ## Acceptance
 
-Run [`testing/colab/RADIO_IDENTITY_MATCHING_COLAB_TEST.md`](testing/colab/RADIO_IDENTITY_MATCHING_COLAB_TEST.md) with synthetic, public, or anonymized data. The procedure does not publish profile counts, cell IDs, PCI values, transmitter labels, or field locations from a private dataset.
+Automated coverage: `backend/tests/test_measurement_matching.py`. The former manual Colab acceptance procedure was removed on 2026-11-30 and remains available in the git history. Use synthetic, public, or anonymized data. The procedure does not publish profile counts, cell IDs, PCI values, transmitter labels, or field locations from a private dataset.
 
 ## Next step
 

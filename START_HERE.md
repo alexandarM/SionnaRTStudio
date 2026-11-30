@@ -25,7 +25,7 @@ port proxy they used to open the UI. See
 - [`README.md`](README.md) — full overview, installation, usage, architecture, tests, and troubleshooting.
 - [`docs/GOOGLE_COLAB_LAUNCHER.md`](docs/GOOGLE_COLAB_LAUNCHER.md) — Colab GPU via `studio.sh --colab`, and why the notebooks were removed.
 - [`FORK_AND_ATTRIBUTION.md`](FORK_AND_ATTRIBUTION.md) — upstream origin, fork-specific additions, and citation guidance.
-- [`docs/`](docs/) — detailed guides for radio coverage, channel analysis, field measurements, geospatial alignment, NR PHY, ray tracing, reproducibility, overlays, and experiment management.
+- [`docs/README.md`](docs/README.md) — index of the detailed guides for radio coverage, channel analysis, field measurements, geospatial alignment, NR PHY, ray tracing, reproducibility, overlays, and experiment management.
 
 
 ## Testing

@@ -41,4 +41,4 @@ Do not publish raw route coordinates, coordinate bounds, precise TX locations, r
 
 ## Acceptance
 
-Use [`testing/colab/RF_CONFIG_REPRODUCIBILITY_COLAB_TEST.md`](testing/colab/RF_CONFIG_REPRODUCIBILITY_COLAB_TEST.md).
+Automated coverage: configuration-fingerprint assertions in `backend/tests/test_measurement_simulation.py` and `backend/tests/test_rsrp_model.py`. The former manual Colab acceptance procedure was removed on 2026-11-30 and remains available in the git history.

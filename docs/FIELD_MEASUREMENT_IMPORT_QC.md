@@ -46,7 +46,7 @@ Common aliases such as `timestamp`, `datetime`, `technology`, `physical_cell_id`
 
 ## Dataset-specific results are intentionally not published
 
-No user field-measurement CSV, exact coordinate range, route extent, measurement timestamp range, private radio identity, or dataset-specific row count is included in this repository. Use the Colab acceptance procedure in [`testing/colab/FIELD_MEASUREMENT_IMPORT_QC_COLAB_TEST.md`](testing/colab/FIELD_MEASUREMENT_IMPORT_QC_COLAB_TEST.md) with synthetic, public, or anonymized data. Do not copy private dataset statistics into public documentation.
+No user field-measurement CSV, exact coordinate range, route extent, measurement timestamp range, private radio identity, or dataset-specific row count is included in this repository. Automated coverage: `backend/tests/test_measurement_validation.py`. The former manual Colab acceptance procedure was removed on 2026-11-30 and remains available in the git history. Do not copy private dataset statistics into public documentation.
 
 ## Coordinate and validation limitations
 
