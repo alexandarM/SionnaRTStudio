@@ -20,6 +20,8 @@ from importlib import metadata
 from pathlib import Path
 from typing import Any, Iterable
 
+from .source_revision import current_source_revision
+
 DATASET_ROW_KEYS = (
     "validationRows", "steps", "locations", "points", "cells", "solvedPairs",
     "samples", "observations", "rows", "paths",
@@ -326,7 +328,8 @@ def provenance(configuration, input_files=None, seed=None, extra=None):
         "environment": {
             "cudaVisibleDevices": os.environ.get("CUDA_VISIBLE_DEVICES"),
             "sionnaDataDirConfigured": bool(os.environ.get("SIONNA_RT_STUDIO_DATA_DIR")),
-            "sourceRevision": os.environ.get("SIONNA_RT_STUDIO_GIT_COMMIT") or os.environ.get("GIT_COMMIT"),
+            # Code version of the backend producing this export.
+            "sourceRevision": current_source_revision(),
         },
         "extra": extra or {},
         "limitations": [
@@ -352,6 +355,11 @@ def provenance_experiment(experiment: dict[str, Any]) -> dict[str, Any]:
     output = provenance(snapshot["configuration"], seed=snapshot["seed"],
                         extra={"experimentId": snapshot["id"], "kind": snapshot["kind"],
                                "status": snapshot["status"]})
+    # The run's own code version (recorded when it was created) is the one
+    # that matters for reproducing it; the export-time version is kept apart.
+    output["environment"]["exportSourceRevision"] = output["environment"]["sourceRevision"]
+    output["environment"]["sourceRevision"] = experiment.get("sourceRevision")
+    output["environment"]["sourceRevisionRecordedAtRun"] = experiment.get("sourceRevision") is not None
     output["experimentSnapshot"] = snapshot
     output["snapshotSha256"] = sha256_json(snapshot)
     output["parametersSha256"] = sha256_json(snapshot["parameters"])

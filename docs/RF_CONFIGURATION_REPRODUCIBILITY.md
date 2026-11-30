@@ -39,6 +39,21 @@ The recorded values are the effective inputs resolved by the application, not ne
 
 Do not publish raw route coordinates, coordinate bounds, precise TX locations, radio identifiers, private measurement filenames, or unredacted exports. Public examples should use synthetic or anonymized values.
 
+## Code version of each run
+
+Every experiment record stores the code version that produced it (`sourceRevision`):
+the full commit hash, a `dirty` flag (uncommitted changes in the working tree when the
+backend started), `git describe` and the branch. `studio.sh --colab` passes these to the
+Colab backend, which has no `.git`; local runs (`./run.sh`) read them from the checkout.
+The revision is recorded **when the run is created**, so a later provenance export reports
+the run's own version (`environment.sourceRevision`) separately from the backend version
+doing the export (`environment.exportSourceRevision`). Runs created before this feature
+have `sourceRevision: null`, meaning unknown. The revision is not part of the RF
+configuration fingerprint: the same physical configuration keeps the same fingerprint
+across code versions.
+
+For results you intend to report, commit first, so that `dirty` is `false`.
+
 ## Acceptance
 
 Automated coverage: configuration-fingerprint assertions in `backend/tests/test_measurement_simulation.py` and `backend/tests/test_rsrp_model.py`. The former manual Colab acceptance procedure was removed on 2026-11-30 and remains available in the git history.

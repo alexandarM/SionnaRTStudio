@@ -640,6 +640,10 @@ frontend registers it once (`POST /api/scenes`) and sends a `sceneId`, which
   estimate (`heightSource`, `materialSource`). *Estimated-height scale* scales only
   estimated heights for sensitivity analysis; the factor and provenance counts are
   recorded with experiments and exports.
+- **Code version per run**: every experiment records the commit hash, a `dirty`
+  flag and `git describe` at creation (`sourceRevision`). Provenance exports keep it
+  separate from the export-time version. See
+  [`docs/RF_CONFIGURATION_REPRODUCIBILITY.md`](docs/RF_CONFIGURATION_REPRODUCIBILITY.md).
 - **Validation preset** (left column): LOS, specular and diffuse reflection,
   diffraction, depth ≥ 3. Match the carrier frequency to the measured band.
 

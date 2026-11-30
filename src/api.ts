@@ -1832,6 +1832,16 @@ export interface ExperimentRun {
   results: Record<string, unknown>;
   error: string | null;
   replay: ExperimentReplay | null;
+  /** Code version recorded when the run was created (null for older runs). */
+  sourceRevision?: SourceRevision | null;
+}
+
+export interface SourceRevision {
+  commit: string;
+  dirty: boolean | null;
+  describe: string | null;
+  branch: string | null;
+  source: string;
 }
 export interface ExperimentCreateInput {
   name: string;

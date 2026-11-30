@@ -149,3 +149,78 @@ def test_non_finite_results_are_still_rejected(monkeypatch, tmp_path):
     _isolated_store(monkeypatch, tmp_path)
     with pytest.raises(ValueError):
         experiment_store.create_experiment({"name": "Bad", "kind": "x", "results": {"value": float("nan")}})
+
+
+# ── Source revision recorded with every run ─────────────────────────────────
+
+def _set_revision(monkeypatch, commit, dirty="0"):
+    from backend import source_revision
+    monkeypatch.setenv("SIONNA_RT_STUDIO_GIT_COMMIT", commit)
+    monkeypatch.setenv("SIONNA_RT_STUDIO_GIT_DIRTY", dirty)
+    monkeypatch.setenv("SIONNA_RT_STUDIO_GIT_DESCRIBE", "v1.1.0-test")
+    source_revision.current_source_revision.cache_clear()
+
+
+def test_run_records_source_revision_at_creation(monkeypatch, tmp_path):
+    _isolated_store(monkeypatch, tmp_path)
+    _set_revision(monkeypatch, "a" * 40, dirty="1")
+    created = experiment_store.create_experiment({"name": "Run", "kind": "link_solve"})
+    assert created["sourceRevision"]["commit"] == "a" * 40
+    assert created["sourceRevision"]["dirty"] is True
+    assert created["sourceRevision"]["describe"] == "v1.1.0-test"
+    assert created["sourceRevision"]["source"] == "launcher environment"
+
+    # A later code version does not rewrite an existing run's revision.
+    _set_revision(monkeypatch, "b" * 40)
+    assert experiment_store.list_experiments()[0]["sourceRevision"]["commit"] == "a" * 40
+
+
+def test_provenance_reports_run_revision_separately_from_export_revision(monkeypatch, tmp_path):
+    from backend.research_extensions import provenance_experiment
+
+    _isolated_store(monkeypatch, tmp_path)
+    _set_revision(monkeypatch, "a" * 40)
+    run = experiment_store.create_experiment({"name": "Run", "kind": "radio_map"})
+    _set_revision(monkeypatch, "b" * 40)
+    env = provenance_experiment(run)["environment"]
+    assert env["sourceRevision"]["commit"] == "a" * 40
+    assert env["exportSourceRevision"]["commit"] == "b" * 40
+    assert env["sourceRevisionRecordedAtRun"] is True
+
+
+def test_legacy_database_is_migrated_and_old_runs_have_unknown_revision(monkeypatch, tmp_path):
+    import sqlite3
+
+    monkeypatch.setenv("SIONNA_RT_STUDIO_DATA_DIR", str(tmp_path))
+    legacy = sqlite3.connect(tmp_path / "experiments.sqlite3")
+    legacy.execute(
+        "CREATE TABLE experiment_runs (id TEXT PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL, "
+        "status TEXT NOT NULL, started_at_utc TEXT NOT NULL, completed_at_utc TEXT, duration_ms REAL, "
+        "configuration_fingerprint TEXT NOT NULL, configuration_json TEXT NOT NULL, seed INTEGER, "
+        "parameters_json TEXT NOT NULL, results_json TEXT NOT NULL, error TEXT, replay_json TEXT, "
+        "created_at_utc TEXT NOT NULL)"
+    )
+    legacy.execute(
+        "INSERT INTO experiment_runs VALUES ('old','Old run','link_solve','done','2026-11-01T00:00:00Z',"
+        "NULL,NULL,'f','{}',NULL,'{}','{}',NULL,NULL,'2026-11-01T00:00:00Z')"
+    )
+    legacy.commit()
+    legacy.close()
+
+    experiment_store.init_experiment_store()
+    runs = experiment_store.list_experiments()
+    assert runs[0]["id"] == "old"
+    assert runs[0]["sourceRevision"] is None
+    _set_revision(monkeypatch, "c" * 40)
+    assert experiment_store.create_experiment({"name": "New", "kind": "x"})["sourceRevision"]["commit"] == "c" * 40
+
+
+def test_unknown_revision_is_none_not_guessed(monkeypatch):
+    from backend import source_revision
+
+    monkeypatch.delenv("SIONNA_RT_STUDIO_GIT_COMMIT", raising=False)
+    monkeypatch.delenv("GIT_COMMIT", raising=False)
+    monkeypatch.setattr(source_revision, "_git", lambda *args: None)
+    source_revision.current_source_revision.cache_clear()
+    assert source_revision.current_source_revision() is None
+    source_revision.current_source_revision.cache_clear()

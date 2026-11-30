@@ -15,6 +15,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from .source_revision import current_source_revision
+
 MAX_JSON_BYTES = 8 * 1024 * 1024
 
 
@@ -137,6 +139,11 @@ def init_experiment_store() -> None:
             );
             """
         )
+        # Schema migration: databases created before revision tracking get the
+        # column; their existing runs keep NULL (revision genuinely unknown).
+        columns = {row[1] for row in conn.execute("PRAGMA table_info(experiment_runs)")}
+        if "source_revision_json" not in columns:
+            conn.execute("ALTER TABLE experiment_runs ADD COLUMN source_revision_json TEXT")
         # Background jobs live in process memory. Any record left as running
         # when a fresh backend process opens the store cannot still be active.
         conn.execute(
@@ -155,6 +162,11 @@ def _run_row(row: sqlite3.Row) -> dict[str, Any]:
         "seed": row["seed"], "parameters": json.loads(row["parameters_json"]),
         "results": json.loads(row["results_json"]), "error": row["error"],
         "replay": json.loads(row["replay_json"]) if row["replay_json"] else None,
+        # Code version recorded when the run was created; None for older runs.
+        "sourceRevision": (
+            json.loads(row["source_revision_json"])
+            if "source_revision_json" in row.keys() and row["source_revision_json"] else None
+        ),
     }
 
 
@@ -179,15 +191,21 @@ def create_experiment(payload: dict[str, Any]) -> dict[str, Any]:
             # why Retry is unavailable instead of dropping the whole run.
             results_payload["replayUnavailableReason"] = str(exc)[:400]
     results_json = _dump_results_within_limit(results_payload)
+    # Recorded at creation so a later export still reports the code version
+    # that produced the run, not the version running at export time.
+    revision = current_source_revision()
+    revision_json = json.dumps(revision, sort_keys=True) if revision else None
     with _connect() as conn:
         conn.execute(
             """INSERT INTO experiment_runs
                (id,name,kind,status,started_at_utc,completed_at_utc,duration_ms,
-                configuration_fingerprint,configuration_json,seed,parameters_json,results_json,error,replay_json,created_at_utc)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                configuration_fingerprint,configuration_json,seed,parameters_json,results_json,error,replay_json,created_at_utc,
+                source_revision_json)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (run_id, str(payload["name"]), str(payload["kind"]), str(payload.get("status", "done")),
              started, payload.get("completedAtUtc"), payload.get("durationMs"), fingerprint,
-             config_json, payload.get("seed"), params_json, results_json, payload.get("error"), replay_json, _utc_now()),
+             config_json, payload.get("seed"), params_json, results_json, payload.get("error"), replay_json, _utc_now(),
+             revision_json),
         )
         row = conn.execute("SELECT * FROM experiment_runs WHERE id=?", (run_id,)).fetchone()
     return _run_row(row)

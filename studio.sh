@@ -233,6 +233,11 @@ build_code_bundle() {
       -cf - backend | gzip -n > "$CODE_TAR"
   CODE_HASH="$(sha256sum "$CODE_TAR" | cut -c1-16)"
   REQ_HASH="$(sha256sum backend/requirements.txt | cut -c1-16)"
+  # Code version recorded with every experiment (the VM has no .git).
+  GIT_COMMIT="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo unknown)"
+  if [ -n "$(git -C "$ROOT" status --porcelain 2>/dev/null)" ]; then GIT_DIRTY=1; else GIT_DIRTY=0; fi
+  GIT_DESCRIBE="$(git -C "$ROOT" describe --tags --always --dirty 2>/dev/null || echo unknown)"
+  GIT_BRANCH="$(git -C "$ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
 }
 
 deploy_backend() {
@@ -250,7 +255,9 @@ deploy_backend() {
   ensure_remote_rsync || warn "rsync is unavailable on the VM; data will not be synchronised."
   seed_remote_data || warn "Could not restore local data onto the VM."
 
-  rsh "REMOTE_DIR=$REMOTE_DIR PORT=$REMOTE_PORT CODE_HASH=$CODE_HASH REQ_HASH=$REQ_HASH bash -s" <<'REMOTE'
+  rsh "REMOTE_DIR=$REMOTE_DIR PORT=$REMOTE_PORT CODE_HASH=$CODE_HASH REQ_HASH=$REQ_HASH \
+       GIT_COMMIT=$(printf %q "$GIT_COMMIT") GIT_DIRTY=$GIT_DIRTY GIT_DESCRIBE=$(printf %q "$GIT_DESCRIBE") \
+       GIT_BRANCH=$(printf %q "$GIT_BRANCH") bash -s" <<'REMOTE'
 set -euo pipefail
 cd "$REMOTE_DIR"
 log() { printf '\033[1;35m[vm]\033[0m %s\n' "$*"; }
@@ -274,22 +281,27 @@ if [ ! -x .venv/bin/python ] || [ "$(cat .req_hash 2>/dev/null)" != "$REQ_HASH" 
 fi
 
 # Backend process: (re)start when it is down or the code changed.
-if healthy && [ "$(cat .running_hash 2>/dev/null)" = "$CODE_HASH" ]; then
+# The running backend must match both the code and the recorded revision
+# (a commit that only touches docs still changes what experiments record).
+RUN_ID="$CODE_HASH:$GIT_COMMIT:$GIT_DIRTY"
+if healthy && [ "$(cat .running_hash 2>/dev/null)" = "$RUN_ID" ]; then
   log "Backend already running with the current code."
   exit 0
 fi
 if pgrep -f "uvicorn backend.main:app" >/dev/null 2>&1; then
-  log "Restarting backend (code changed) ..."
+  log "Restarting backend (code or recorded revision changed) ..."
   pkill -f "uvicorn backend.main:app" || true
   for _ in $(seq 1 20); do pgrep -f "uvicorn backend.main:app" >/dev/null || break; sleep 0.5; done
 fi
 log "Starting backend on the VM ..."
 mkdir -p data/scene-cache
 CUDA_VISIBLE_DEVICES=0 SIONNA_RT_STUDIO_DATA_DIR="$REMOTE_DIR/data" SRTS_SCENE_CACHE_DIR="$REMOTE_DIR/data/scene-cache" \
+  SIONNA_RT_STUDIO_GIT_COMMIT="$GIT_COMMIT" SIONNA_RT_STUDIO_GIT_DIRTY="$GIT_DIRTY" \
+  SIONNA_RT_STUDIO_GIT_DESCRIBE="$GIT_DESCRIBE" SIONNA_RT_STUDIO_GIT_BRANCH="$GIT_BRANCH" \
   setsid nohup .venv/bin/python -m uvicorn backend.main:app \
     --host 127.0.0.1 --port "$PORT" > backend.log 2>&1 < /dev/null &
 disown || true
-echo "$CODE_HASH" > .running_hash
+echo "$RUN_ID" > .running_hash
 
 for _ in $(seq 1 180); do
   healthy && { log "Backend is up."; exit 0; }
